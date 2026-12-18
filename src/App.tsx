@@ -239,6 +239,41 @@ export default function App() {
     showToast(`已匯出 ${products.length} 筆商品資料`);
   };
 
+  const handleExportSpreadsheet = async () => {
+    const XLSX = await import("xlsx");
+    const headers = [
+      "商品 ID", "商品名稱", "網址代稱", "SKU", "售價", "原價", "PV (USD)", "PV (NTD)",
+      "上架狀態", "熱銷商品", "庫存狀態", "簡短描述", "商品描述", "商品特色", "分類", "標籤",
+      "圖片網址", "商品屬性", "排序"
+    ];
+    const rows = products.map((product) => [
+      product.id,
+      product.name,
+      product.slug,
+      product.sku,
+      product.price,
+      product.regular_price,
+      product.pv_usd,
+      product.pv_ntd,
+      product.is_published ? "上架" : "下架",
+      product.isOnHot ? "是" : "否",
+      product.in_stock ? "有庫存" : "無庫存",
+      product.short_description,
+      product.description,
+      product.features?.join("\n") ?? "",
+      product.categories.map((category) => category.name).join("、"),
+      product.tags.map((tag) => tag.name).join("、"),
+      product.images.map((image) => image.src).join("\n"),
+      product.attributes.map((attribute) => `${attribute.name}: ${attribute.terms.join("、")}`).join("\n"),
+      product.sort_order ?? ""
+    ]);
+    const worksheet = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "商品清單");
+    XLSX.writeFile(workbook, `products-${new Date().toISOString().slice(0, 10)}.xlsx`);
+    showToast(`已匯出 ${products.length} 筆商品試算表`);
+  };
+
   const handleImportProducts = async (file: File) => {
     try {
       const rawData: unknown = JSON.parse(await file.text());
@@ -436,6 +471,7 @@ export default function App() {
           setIsCategoryModalOpen(true);
         }}
         onExportProducts={handleExportProducts}
+        onExportSpreadsheet={handleExportSpreadsheet}
         onImportProducts={handleImportProducts}
         onLogout={handleLogout}
       />

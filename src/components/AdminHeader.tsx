@@ -11,6 +11,7 @@ import {
   Settings,
   LogOut,
   Download,
+  FileSpreadsheet,
   Upload
 } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
@@ -27,6 +28,7 @@ interface AdminHeaderProps {
   onQuickAddProduct: () => void;
   onQuickAddCategory: () => void;
   onExportProducts: () => void;
+  onExportSpreadsheet: () => void;
   onImportProducts: (file: File) => void;
   onLogout: () => void;
 }
@@ -41,6 +43,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
   onQuickAddProduct,
   onQuickAddCategory,
   onExportProducts,
+  onExportSpreadsheet,
   onImportProducts,
   onLogout
 }) => {
@@ -155,6 +158,15 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
             </button>
 
             <div className="ml-1 flex items-center gap-1 border-l border-[#D1C9BC] pl-2 shrink-0">
+              <button
+                type="button"
+                onClick={onExportSpreadsheet}
+                title="匯出 Excel 試算表"
+                className="px-3 py-2 rounded-sm text-xs font-bold text-[#6E6A5E] hover:text-[#2D2D2D] hover:bg-[#EAE7DC] transition flex items-center gap-1.5 cursor-pointer"
+              >
+                <FileSpreadsheet className="w-3.5 h-3.5" />
+                <span>匯出試算表</span>
+              </button>
               <button
                 type="button"
                 onClick={onExportProducts}
